@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Add Entry — Dessie's MoMoBook{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 fw-bold mb-0">Add Entry</h1>
+  <a id="back-to-dashboard" href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+    Cancel
+  </a>
+</div>
+
+<form id="add-entry-form" method="POST" action="{{ url_for('add_entry') }}" class="surface-card p-3">
+  <!-- 1. Large Toggle Buttons: Sale vs Expense -->
+  <div class="mb-3">
+    <label class="form-label fw-semibold small text-uppercase text-muted mb-2">Entry Type</label>
+    <div class="row g-2">
+      <div class="col-6">
+        <input
+          type="radio"
+          class="btn-check"
+          name="entry_type"
+          id="type-sale"
+          value="sale"
+          autocomplete="off"
+          {% if entry_type == 'sale' %}checked{% endif %}
+        />
+        <label class="btn btn-outline-success type-toggle-btn type-toggle-sale w-100" for="type-sale">
+          + Sale
+        </label>
+      </div>
+      <div class="col-6">
+        <input
+          type="radio"
+          class="btn-check"
+          name="entry_type"
+          id="type-expense"
+          value="expense"
+          autocomplete="off"
+          {% if entry_type == 'expense' %}checked{% endif %}
+        />
+        <label class="btn btn-outline-danger type-toggle-btn type-toggle-expense w-100" for="type-expense">
+          - Expense
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Numeric Keypad-Friendly Amount Input (GHS) -->
+  <div class="mb-3">
+    <label for="entry-amount" class="form-label fw-semibold small text-uppercase text-muted mb-2">
+      Amount (GHS)
+    </label>
+    <div class="input-group amount-input-group">
+      <span class="input-group-text amount-currency-prefix">₵</span>
+      <input
+        id="entry-amount"
+        type="number"
+        inputmode="decimal"
+        step="0.01"
+        min="0.01"
+        name="amount"
+        class="form-control amount-input"
+        placeholder="0.00"
+        value="{{ amount|default('') }}"
+        autocomplete="off"
+        required
+        autofocus
+      />
+    </div>
+  </div>
+
+  <!-- 3. Payment Method Chips -->
+  <div class="mb-3">
+    <label class="form-label fw-semibold small text-uppercase text-muted mb-2">Payment Method</label>
+    <div class="row g-2">
+      {% for method in payment_methods %}
+        {% set method_id = 'pm-' ~ loop.index %}
+        {% set dot_class = 'dot-' ~ method|lower|replace(' ', '-') %}
+        <div class="col-6">
+          <input
+            type="radio"
+            class="btn-check"
+            name="payment_method"
+            id="{{ method_id }}"
+            value="{{ method }}"
+            autocomplete="off"
+            {% if payment_method == method %}checked{% endif %}
+            required
+          />
+          <label class="chip-option w-100" for="{{ method_id }}">
+            <span class="method-dot {{ dot_class }}" aria-hidden="true"></span>
+            <span>{{ method }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 4. Category Chips -->
+  <div class="mb-3">
+    <label class="form-label fw-semibold small text-uppercase text-muted mb-2">Category</label>
+    <div class="row g-2">
+      {% for cat in categories %}
+        {% set cat_id = 'cat-' ~ loop.index %}
+        <div class="col-6 col-sm-4">
+          <input
+            type="radio"
+            class="btn-check category-radio"
+            name="category"
+            id="{{ cat_id }}"
+            value="{{ cat }}"
+            autocomplete="off"
+            {% if category == cat %}checked{% endif %}
+            required
+          />
+          <label class="chip-option w-100 text-center" for="{{ cat_id }}">
+            {{ cat }}
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 5. Optional Short Note -->
+  <div class="mb-4">
+    <label for="entry-note" class="form-label fw-semibold small text-uppercase text-muted mb-2">
+      Note (Optional)
+    </label>
+    <input
+      id="entry-note"
+      type="text"
+      name="note"
+      maxlength="200"
+      class="form-control form-control-lg-mobile"
+      placeholder="e.g. 2 bags of rice, Ama's order"
+      value="{{ note|default('') }}"
+    />
+  </div>
+
+  <!-- 6. Big Thumb-Friendly Submit Button -->
+  <button
+    id="submit-entry-btn"
+    type="submit"
+    class="btn {% if entry_type == 'expense' %}btn-danger{% else %}btn-success{% endif %} btn-touch w-100 fs-5"
+    style="min-height: 56px;"
+  >
+    {% if entry_type == 'expense' %}Save Expense{% else %}Save Sale{% endif %}
+  </button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Keep submit button color/text synced and auto-pick sensible default category
+  (function () {
+    const saleRadio = document.getElementById("type-sale");
+    const expenseRadio = document.getElementById("type-expense");
+    const submitBtn = document.getElementById("submit-entry-btn");
+    const categoryRadios = document.querySelectorAll(".category-radio");
+    let userPickedCategory = false;
+
+    categoryRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        userPickedCategory = true;
+      });
+    });
+
+    function selectCategoryByValue(val) {
+      categoryRadios.forEach((radio) => {
+        if (radio.value === val) {
+          radio.checked = true;
+        }
+      });
+    }
+
+    function syncEntryTypeUI() {
+      if (expenseRadio.checked) {
+        submitBtn.classList.remove("btn-success");
+        submitBtn.classList.add("btn-danger");
+        submitBtn.textContent = "Save Expense";
+        if (!userPickedCategory) {
+          selectCategoryByValue("Restock");
+        }
+      } else {
+        submitBtn.classList.remove("btn-danger");
+        submitBtn.classList.add("btn-success");
+        submitBtn.textContent = "Save Sale";
+        if (!userPickedCategory) {
+          selectCategoryByValue("Product Sale");
+        }
+      }
+    }
+
+    saleRadio.addEventListener("change", syncEntryTypeUI);
+    expenseRadio.addEventListener("change", syncEntryTypeUI);
+  })();
+</script>
+{% endblock %}

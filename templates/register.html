@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Dessie's MoMoBook{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="text-center mb-4">
+    <div class="brand-mark mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.5rem; border-radius: 16px;">
+      ₵
+    </div>
+    <h1 class="h3 fw-bold mb-1">Join Dessie's MoMoBook</h1>
+    <p class="text-muted mb-0">Track daily sales, MoMo, and expenses in seconds</p>
+  </div>
+
+  <div class="surface-card p-4">
+    <h2 class="h5 fw-bold mb-3">Create vendor account</h2>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <div class="mb-3">
+        <label for="register-business" class="form-label fw-semibold">Shop / Business Name</label>
+        <input
+          id="register-business"
+          type="text"
+          name="business_name"
+          class="form-control form-control-lg-mobile"
+          placeholder="e.g. Ama's Provision Shop"
+          value="{{ business_name|default('') }}"
+          autocomplete="organization"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="register-phone" class="form-label fw-semibold">Phone Number</label>
+        <input
+          id="register-phone"
+          type="tel"
+          inputmode="tel"
+          name="phone"
+          class="form-control form-control-lg-mobile"
+          placeholder="e.g. 0241234567"
+          value="{{ phone|default('') }}"
+          autocomplete="tel"
+          required
+        />
+        <div class="form-text">You will use this phone number to log in.</div>
+      </div>
+
+      <div class="mb-4">
+        <label for="register-password" class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+          <input
+            id="register-password"
+            type="password"
+            name="password"
+            class="form-control form-control-lg-mobile"
+            placeholder="Choose a password"
+            autocomplete="new-password"
+            minlength="4"
+            required
+          />
+          <button
+            type="button"
+            id="toggle-register-password"
+            class="btn btn-outline-secondary px-3"
+            style="border-radius: 0 12px 12px 0;"
+            onclick="togglePasswordVisibility('register-password', this)"
+          >
+            Show
+          </button>
+        </div>
+        <div class="form-text">Minimum 4 characters.</div>
+      </div>
+
+      <button id="register-submit" type="submit" class="btn btn-primary btn-touch w-100 fs-6">
+        Create Account
+      </button>
+    </form>
+  </div>
+
+  <p class="text-center mt-4 text-muted">
+    Already have an account?
+    <a id="go-to-login" href="{{ url_for('login') }}" class="fw-bold text-decoration-none">
+      Log in
+    </a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    btn.textContent = isHidden ? "Hide" : "Show";
+  }
+</script>
+{% endblock %}

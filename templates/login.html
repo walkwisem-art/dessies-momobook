@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Log In — Dessie's MoMoBook{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="text-center mb-4">
+    <div class="brand-mark mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.5rem; border-radius: 16px;">
+      ₵
+    </div>
+    <h1 class="h3 fw-bold mb-1">Dessie's MoMoBook</h1>
+    <p class="text-muted mb-0">Simple daily bookkeeping for your business</p>
+  </div>
+
+  <div class="surface-card p-4">
+    <h2 class="h5 fw-bold mb-3">Log in to your shop</h2>
+
+    <form method="POST" action="{{ url_for('login', next=request.args.get('next')) }}" novalidate>
+      <div class="mb-3">
+        <label for="login-phone" class="form-label fw-semibold">Phone Number</label>
+        <input
+          id="login-phone"
+          type="tel"
+          inputmode="tel"
+          name="phone"
+          class="form-control form-control-lg-mobile"
+          placeholder="e.g. 0241234567"
+          value="{{ phone|default('') }}"
+          autocomplete="tel"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="login-password" class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+          <input
+            id="login-password"
+            type="password"
+            name="password"
+            class="form-control form-control-lg-mobile"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            id="toggle-login-password"
+            class="btn btn-outline-secondary px-3"
+            style="border-radius: 0 12px 12px 0;"
+            onclick="togglePasswordVisibility('login-password', this)"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" name="remember" id="login-remember" checked />
+        <label class="form-check-label text-muted" for="login-remember">
+          Keep me logged in on this phone
+        </label>
+      </div>
+
+      <button id="login-submit" type="submit" class="btn btn-primary btn-touch w-100 fs-6">
+        Log In
+      </button>
+    </form>
+  </div>
+
+  <p class="text-center mt-4 text-muted">
+    New vendor?
+    <a id="go-to-register" href="{{ url_for('register') }}" class="fw-bold text-decoration-none">
+      Create an account
+    </a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    btn.textContent = isHidden ? "Hide" : "Show";
+  }
+</script>
+{% endblock %}

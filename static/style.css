@@ -1,0 +1,417 @@
+/* Dessie's MoMoBook — Mobile-First Custom Styles (Minimal layer on top of Bootstrap 5) */
+
+:root {
+  --mb-bg: #f3f5f8;
+  --mb-surface: #ffffff;
+  --mb-border: #e3e8ef;
+  --mb-ink: #0f172a;
+  --mb-muted: #5b6778;
+
+  --mb-sale: #0d7a4f;
+  --mb-sale-bg: #eaf8f1;
+  --mb-sale-border: #bde6d1;
+
+  --mb-expense: #c81e32;
+  --mb-expense-bg: #fdf0f2;
+  --mb-expense-border: #f5c2c7;
+
+  --mb-profit-bg: #0b5ed7;
+  --mb-profit-dark: #0848a8;
+
+  --mb-mtn: #ffcc00;
+  --mb-telecel: #e60000;
+  --mb-cash: #198754;
+  --mb-bank: #0d6efd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--mb-bg);
+  color: var(--mb-ink);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+body.has-bottom-nav {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+/* Mobile-first app container centered on larger screens */
+.app-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* Tabular numbers keep Cedi amounts neatly aligned */
+.money-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Top header */
+.app-topbar {
+  background-color: var(--mb-surface);
+  border-bottom: 1px solid var(--mb-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--mb-profit-bg);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+/* Larger touch-friendly form controls */
+.form-control-lg-mobile {
+  min-height: 50px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border-color: #d5dce6;
+}
+
+.form-control-lg-mobile:focus {
+  border-color: var(--mb-profit-bg);
+  box-shadow: 0 0 0 0.2rem rgba(11, 94, 215, 0.15);
+}
+
+.btn-touch {
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+/* Period filter segmented control */
+.period-tabs {
+  background-color: #e6ebf2;
+  padding: 4px;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.period-tab {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mb-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.period-tab:hover {
+  color: var(--mb-ink);
+}
+
+.period-tab.active {
+  background-color: var(--mb-surface);
+  color: var(--mb-ink);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Summary cards */
+.summary-card {
+  border-radius: 16px;
+  padding: 1rem;
+  border: 1px solid transparent;
+}
+
+.summary-card-sales {
+  background-color: var(--mb-sale-bg);
+  border-color: var(--mb-sale-border);
+  color: var(--mb-sale);
+}
+
+.summary-card-expenses {
+  background-color: var(--mb-expense-bg);
+  border-color: var(--mb-expense-border);
+  color: var(--mb-expense);
+}
+
+.summary-card-profit {
+  background: linear-gradient(135deg, var(--mb-profit-bg) 0%, var(--mb-profit-dark) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(11, 94, 215, 0.22);
+}
+
+.summary-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.summary-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 0.25rem;
+}
+
+.summary-card-profit .summary-value {
+  font-size: 1.7rem;
+}
+
+/* Surface cards */
+.surface-card {
+  background-color: var(--mb-surface);
+  border: 1px solid var(--mb-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+/* Payment method dots & tiles */
+.method-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-mtn-momo {
+  background-color: var(--mb-mtn);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.dot-telecel-cash {
+  background-color: var(--mb-telecel);
+}
+
+.dot-cash {
+  background-color: var(--mb-cash);
+}
+
+.dot-bank {
+  background-color: var(--mb-bank);
+}
+
+.method-tile {
+  background-color: #f8fafc;
+  border: 1px solid var(--mb-border);
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+}
+
+/* Transaction list rows */
+.tx-row {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.tx-row:last-child {
+  border-bottom: none;
+}
+
+.tx-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.tx-icon-sale {
+  background-color: var(--mb-sale-bg);
+  color: var(--mb-sale);
+}
+
+.tx-icon-expense {
+  background-color: var(--mb-expense-bg);
+  color: var(--mb-expense);
+}
+
+.btn-delete-tx {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: #7c8798;
+  border: 1px solid transparent;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-delete-tx:hover,
+.btn-delete-tx:focus {
+  background-color: var(--mb-expense-bg);
+  color: var(--mb-expense);
+}
+
+/* Add Entry form controls */
+.type-toggle-btn {
+  min-height: 56px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-width: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.btn-check:checked + .type-toggle-sale {
+  background-color: var(--mb-sale);
+  border-color: var(--mb-sale);
+  color: #ffffff;
+}
+
+.btn-check:checked + .type-toggle-expense {
+  background-color: var(--mb-expense);
+  border-color: var(--mb-expense);
+  color: #ffffff;
+}
+
+.amount-input-group {
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  background-color: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.amount-input-group:focus-within {
+  border-color: var(--mb-profit-bg);
+  box-shadow: 0 0 0 0.22rem rgba(11, 94, 215, 0.15);
+}
+
+.amount-currency-prefix {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--mb-ink);
+  background-color: #f8fafc;
+  border: none;
+  padding: 0 1rem;
+}
+
+.amount-input {
+  border: none;
+  font-size: 2rem;
+  font-weight: 800;
+  min-height: 68px;
+  padding: 0.5rem 0.9rem;
+  color: var(--mb-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.chip-option {
+  min-height: 46px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: 1.5px solid #d5dce6;
+  background-color: #ffffff;
+  color: var(--mb-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  transition: all 0.15s ease;
+}
+
+.btn-check:checked + .chip-option {
+  background-color: #eaf2ff;
+  border-color: var(--mb-profit-bg);
+  color: var(--mb-profit-dark);
+}
+
+/* Sticky mobile bottom navigation bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  background-color: var(--mb-surface);
+  border-top: 1px solid var(--mb-border);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav-inner {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.bottom-nav-link {
+  min-height: 50px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--mb-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bottom-nav-link.active {
+  color: var(--mb-profit-bg);
+  background-color: #eef4ff;
+}
+
+.bottom-nav-add {
+  min-height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  background-color: var(--mb-profit-bg);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 94, 215, 0.28);
+}
+
+.bottom-nav-add:hover,
+.bottom-nav-add:focus {
+  background-color: var(--mb-profit-dark);
+  color: #ffffff;
+}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Dessie's MoMoBook{% endblock %}
+
+{% block content %}
+<section class="mb-3">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h1 class="h5 fw-bold mb-0">
+      {% if period == 'today' %}
+        Today's Summary
+      {% elif period == 'week' %}
+        This Week's Summary
+      {% else %}
+        All-Time Summary
+      {% endif %}
+    </h1>
+    <a id="quick-add-btn" href="{{ url_for('add_entry') }}" class="btn btn-sm btn-primary fw-semibold rounded-pill px-3">
+      + Add Entry
+    </a>
+  </div>
+
+  <!-- Filter Toggle: Today, This Week, All Time -->
+  <div class="period-tabs" role="tablist" aria-label="Time period filter">
+    <a
+      id="filter-today"
+      href="{{ url_for('dashboard', period='today') }}"
+      class="period-tab {% if period == 'today' %}active{% endif %}"
+      role="tab"
+      aria-selected="{{ 'true' if period == 'today' else 'false' }}"
+    >
+      Today
+    </a>
+    <a
+      id="filter-week"
+      href="{{ url_for('dashboard', period='week') }}"
+      class="period-tab {% if period == 'week' %}active{% endif %}"
+      role="tab"
+      aria-selected="{{ 'true' if period == 'week' else 'false' }}"
+    >
+      This Week
+    </a>
+    <a
+      id="filter-all"
+      href="{{ url_for('dashboard', period='all') }}"
+      class="period-tab {% if period == 'all' %}active{% endif %}"
+      role="tab"
+      aria-selected="{{ 'true' if period == 'all' else 'false' }}"
+    >
+      All Time
+    </a>
+  </div>
+</section>
+
+<!-- 3 Prominent Summary Cards: Total Sales (green), Total Expenses (red), Net Profit (blue/bold) -->
+<section class="mb-3" aria-label="Financial summary">
+  <div class="row g-2">
+    <div class="col-6">
+      <div id="card-total-sales" class="summary-card summary-card-sales h-100">
+        <div class="summary-label">Total Sales</div>
+        <div class="summary-value money-num">{{ total_sales | cedis }}</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div id="card-total-expenses" class="summary-card summary-card-expenses h-100">
+        <div class="summary-label">Total Expenses</div>
+        <div class="summary-value money-num">{{ total_expenses | cedis }}</div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div id="card-net-profit" class="summary-card summary-card-profit">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="summary-label">Net Profit</div>
+            <div class="summary-value money-num">{{ net_profit | cedis }}</div>
+          </div>
+          <span class="badge bg-white bg-opacity-25 text-white fw-semibold px-2 py-1 rounded-pill">
+            {{ total_entries_count }} {{ 'entry' if total_entries_count == 1 else 'entries' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Compact Payment Method Breakdown -->
+<section class="surface-card p-3 mb-3" aria-label="Payment method breakdown">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="h6 fw-bold mb-0">By Payment Method</h2>
+    <span class="text-muted small">Net balance</span>
+  </div>
+  <div class="row g-2">
+    {% for item in payment_breakdown %}
+      {% set dot_class = 'dot-' ~ item.name|lower|replace(' ', '-') %}
+      <div class="col-6">
+        <div class="method-tile h-100">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="method-dot {{ dot_class }}" aria-hidden="true"></span>
+            <span class="small fw-semibold text-truncate">{{ item.name }}</span>
+          </div>
+          <div class="fw-bold money-num">{{ item.net | cedis }}</div>
+          <div class="d-flex flex-wrap column-gap-2 text-muted" style="font-size: 0.72rem;">
+            <span class="text-nowrap">In {{ item.sales | cedis }}</span>
+            <span class="text-nowrap">Out {{ item.expenses | cedis }}</span>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Most Recent 15 Transactions -->
+<section class="surface-card overflow-hidden" aria-label="Recent transactions">
+  <div class="px-3 py-2 border-bottom bg-light bg-opacity-50 d-flex align-items-center justify-content-between">
+    <h2 class="h6 fw-bold mb-0">Recent Transactions</h2>
+    <span class="text-muted small">
+      {% if total_entries_count > 15 %}
+        Latest 15 of {{ total_entries_count }}
+      {% else %}
+        {{ transactions|length }} shown
+      {% endif %}
+    </span>
+  </div>
+
+  {% if transactions %}
+    <div>
+      {% for tx in transactions %}
+        {% set dot_class = 'dot-' ~ tx.payment_method|lower|replace(' ', '-') %}
+        <div class="tx-row d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+            <span
+              class="tx-icon {% if tx.entry_type == 'sale' %}tx-icon-sale{% else %}tx-icon-expense{% endif %}"
+              aria-hidden="true"
+            >
+              {% if tx.entry_type == 'sale' %}↑{% else %}↓{% endif %}
+            </span>
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold text-truncate">{{ tx.category }}</div>
+              {% if tx.note %}
+                <div class="text-muted small text-truncate">{{ tx.note }}</div>
+              {% endif %}
+              <div class="d-flex flex-wrap align-items-center column-gap-2 text-muted" style="font-size: 0.76rem;">
+                <span class="d-inline-flex align-items-center gap-1 text-nowrap">
+                  <span class="method-dot {{ dot_class }}" aria-hidden="true"></span>
+                  <span>{{ tx.payment_method }}</span>
+                </span>
+                <span class="text-nowrap">{{ tx.created_at.strftime('%d %b, %H:%M') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-1 flex-shrink-0">
+            <div class="text-end">
+              <div class="fw-bold money-num {% if tx.entry_type == 'sale' %}text-success{% else %}text-danger{% endif %}">
+                {% if tx.entry_type == 'sale' %}+{% else %}-{% endif %}{{ tx.amount | cedis }}
+              </div>
+            </div>
+
+            <form
+              method="POST"
+              action="{{ url_for('delete_entry', tx_id=tx.id) }}"
+              onsubmit="return confirm('Delete this entry?');"
+            >
+              <input type="hidden" name="period" value="{{ period }}" />
+              <button
+                type="submit"
+                class="btn-delete-tx"
+                title="Delete entry"
+                aria-label="Delete {{ tx.category }} entry of {{ tx.amount | cedis }}"
+              >
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12z" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 px-3">
+      <p class="fw-semibold mb-1">No entries recorded for this period yet.</p>
+      <p class="text-muted small mb-3">Tap below to record a sale or expense in under 10 seconds.</p>
+      <a href="{{ url_for('add_entry') }}" class="btn btn-primary btn-touch px-4">
+        + Record First Entry
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

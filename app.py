@@ -5,7 +5,15 @@ import os
 import re
 from datetime import timedelta
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import (
+    Flask,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 from flask_login import (
     LoginManager,
     current_user,
@@ -362,6 +370,17 @@ def delete_entry(tx_id):
     db.session.commit()
     flash("Entry deleted.", "info")
     return redirect(url_for("dashboard", period=period))
+
+
+@app.route("/sw.js")
+def service_worker():
+    """Serve the PWA service worker from the root scope ('/')."""
+    response = send_from_directory(
+        app.static_folder, "sw.js", mimetype="application/javascript"
+    )
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 if __name__ == "__main__":

@@ -6,6 +6,11 @@
     <meta name="description" content="Dessie's MoMoBook — simple daily bookkeeping in Ghana Cedis for small businesses and vendors." />
     <meta name="theme-color" content="#0b5ed7" />
     <title>{% block title %}Dessie's MoMoBook{% endblock %}</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192x192.png') }}" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="MoMoBook" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -115,6 +120,15 @@
       integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
       crossorigin="anonymous"
     ></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((err) => {
+            console.error("Service worker registration failed:", err);
+          });
+        });
+      }
+    </script>
     {% block scripts %}{% endblock %}
   </body>
 </html>
